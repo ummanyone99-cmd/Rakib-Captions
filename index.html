@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0f172a" />
+  <title>মনের কথা ক্যাপশন - TikTok Caption Maker</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400;600;700&family=Galada&family=Hind+Siliguri:wght@400;600;700&family=Mina:wght@400;700&family=Noto+Sans+Bengali:wght@400;600;700&family=Noto+Serif+Bengali:wght@400;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --accent: #38bdf8;
+      --accent-2: #f43f5e;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+    }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+    body {
+      font-family: 'Hind Siliguri', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 14px;
+      max-width: 520px;
+      margin: 0 auto;
+      padding-bottom: 40px;
+    }
+    header {
+      text-align: center;
+      margin-bottom: 14px;
+    }
+    header h1 {
+      font-size: 1.35rem;
+      color: var(--accent);
+    }
+    header p {
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    /* Preview Box (9:16 TikTok Ratio) */
+    .preview-wrapper {
+      position: relative;
+      width: 100%;
+      max-width: 310px;
+      aspect-ratio: 9 / 16;
+      margin: 0 auto 14px;
+      background: #020617;
+      border-radius: 16px;
+      overflow: hidden;
+      border: 2px solid #334155;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+      touch-action: none;
+    }
+    canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      cursor: grab;
+    }
+    canvas:active {
+      cursor: grabbing;
+    }
+
+    /* TikTok Safe-Zone Overlay */
+    .tiktok-overlay {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      display: none;
+    }
+    .tiktok-overlay.active {
+      display: block;
+    }
+    .tt-right {
+      position: absolute;
+      right: 10px;
+      bottom: 95px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      align-items: center;
+    }
+    .tt-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.25);
+      border: 1px solid rgba(255, 255, 255, 0.4);
+    }
+    .tt-bottom {
+      position: absolute;
+      left: 12px;
+      right: 56px;
+      bottom: 18px;
+      height: 62px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px dashed rgba(255, 255, 255, 0.45);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      color: #fff;
+    }
+
+    /* Controls Card */
+    .panel {
+      background: var(--card);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 12px;
+      border: 1px solid #334155;
+    }
+    .panel-title {
+      font-size: 0.92rem;
+      font-weight: 600;
+      color: var(--accent);
+      margin-bottom: 10px;
+    }
+    .row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+    .row:last-child {
+      margin-bottom: 0;
+    }
+    button, .file-btn {
+      flex: 1;
+      min-width: 110px;
+      padding: 10px 12px;
+      border: none;
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      background: #334155;
+      color: var(--text);
+      text-align: center;
+      transition: 0.15s;
+    }
+    button:active, .file-btn:active {
+      transform: scale(0.98);
+    }
+    .btn-primary {
+      background: var(--accent);
+      color: #0f172a;
+    }
+    .btn-danger {
+      background: var(--accent-2);
+      color: #fff;
+    }
+    .btn-active {
+      background: #0284c7;
+      outline: 2px solid #7dd3fc;
+    }
+    input[type="file"] {
+      display: none;
+    }
+    textarea {
+      width: 100%;
+      min-height: 76px;
+      background: #0f172a;
+      color: #fff;
+      border: 1px solid #475569;
+      border-radius: 10px;
+      padding: 10px;
+      font-family: inherit;
+      font-size: 1rem;
+      resize: vertical;
+      margin-bottom: 10px;
+    }
+    select, input[type="color"] {
+      background: #0f172a;
+      color: #fff;
+      border: 1px solid #475569;
+      border-radius: 8px;
+      padding: 8px;
+      font-family: inherit;
+      font-size: 0.88rem;
+    }
+    select {
+      flex: 2;
+    }
+    input[type="color"] {
+      width: 44px;
+      height: 38px;
+      padding: 2px;
+      cursor: pointer;
+    }
+    .slider-group {
+      width: 100%;
+      margin-bottom: 8px;
+    }
+    .slider-group label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+    }
+    .ideas-box {
+      display: none;
+      flex-direction: column;
+      gap: 6px;
+      margin-top: 8px;
+    }
+    .ideas-box.open {
+      display: flex;
+    }
+    .idea-item {
+      background: #0f172a;
+      padding: 8px 10px;
+      border-radius: 8px;
+      font-size: 0.86rem;
+      border: 1px solid #334155;
+      cursor: pointer;
+      text-align: left;
+    }
+    .hint {
+      font-size: 0.78rem;
+      color: var(--muted);
+      text-align: center;
+      margin-top: 6px;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>মনের কথা ক্যাপশন</h1>
+    <p>আঙুল দিয়ে লেখা টেনে পছন্দমতো জায়গায় বসান</p>
+  </header>
+
+  <!-- 9:16 Preview Canvas -->
+  <div class="preview-wrapper" id="previewBox">
+    <canvas id="canvas" width="1080" height="1920"></canvas>
+    <div class="tiktok-overlay" id="tiktokOverlay">
+      <div class="tt-right">
+        <div class="tt-icon"></div>
+        <div class="tt-icon"></div>
+        <div class="tt-icon"></div>
+      </div>
+      <div class="tt-bottom">TikTok লেখা ও বাটনের জায়গা (Safe Zone)</div>
+    </div>
+  </div>
+  <p class="hint">টিপস: প্রিভিউয়ের ভেতরে আঙুল দিয়ে লেখা যেকোনো জায়গায় সরাতে পারবেন</p>
+
+  <!-- Image & Filter Controls -->
+  <div class="panel">
+    <div class="panel-title">১. ছবি ও স্টাইল</div>
+    <div class="row">
+      <label class="file-btn btn-primary">
+        ছবি বাছাই করুন
+        <input type="file" id="bgInput" accept="image/*" />
+      </label>
+      <button id="bwToggleBtn">সাদা-কালো: বন্ধ</button>
+      <button id="ttPreviewBtn">TikTok প্রিভিউ</button>
+    </div>
+    <div class="slider-group">
+      <label><span>সাদা-কালো গাঢ়তা (Grayscale)</span><span id="bwVal">0%</span></label>
+      <input type="range" id="bwRange" min="0" max="100" value="0" />
+    </div>
+    <div class="slider-group">
+      <label><span>ছবির অন্ধকার ভাব (Dark Overlay)</span><span id="dimVal">20%</span></label>
+      <input type="range" id="dimRange" min="0" max="80" value="20" />
+    </div>
+  </div>
+
+  <!-- Caption & Font Controls -->
+  <div class="panel">
+    <div class="panel-title">২. ক্যাপশন ও ফন্ট</div>
+    <textarea id="captionText" placeholder="এখানে আপনার মনের কথা লিখুন...">সময় বদলায়, মানুষ বদলায়,
+শুধু কিছু স্মৃতি থেকে যায়।</textarea>
+
+    <div class="row">
+      <select id="fontSelect">
+        <option value="'Anek Bangla', sans-serif">Anek Bangla</option>
+        <option value="'Hind Siliguri', sans-serif" selected>Hind Siliguri</option>
+        <option value="'Noto Sans Bengali', sans-serif">Noto Sans Bengali</option>
+        <option value="'Noto Serif Bengali', serif">Noto Serif Bengali</option>
+        <option value="'Galada', cursive">Galada (হাতের লেখা)</option>
+        <option value="'Mina', sans-serif">Mina</option>
+      </select>
+      <input type="color" id="textColor" value="#ffffff" title="লেখার রং" />
+      <input type="color" id="shadowColor" value="#000000" title="ছায়ার রং" />
+    </div>
+
+    <div class="slider-group">
+      <label><span>লেখার সাইজ</span><span id="sizeVal">58px</span></label>
+      <input type="range" id="fontSize" min="28" max="120" value="58" />
+    </div>
+
+    <div class="row">
+      <label class="file-btn">
+        + ফন্ট ফাইল (.ttf/.otf)
+        <input type="file" id="customFontInput" accept=".ttf,.otf,.woff,.woff2" />
+      </label>
+      <button id="ideasToggleBtn">রেডি ক্যাপশন আইডিয়া</button>
+    </div>
+
+    <div class="ideas-box" id="ideasBox">
+      <div class="idea-item">নিজেকে ভালো রাখতে শিখুন, কারণ দিনশেষে কেউ পাশে থাকে না।</div>
+      <div class="idea-item">নীরবতা অনেক সময় সবচেয়ে বড় উত্তর হয়ে দাঁড়ায়।</div>
+      <div class="idea-item">গল্পটা ছোট ছিল, কিন্তু অনুভূতিগুলো ছিল গভীর।</div>
+      <div class="idea-item">সব হারিয়েও যারা হাসতে জানে, তারা কখনো হারে না।</div>
+    </div>
+  </div>
+
+  <!-- Save & Template Controls -->
+  <div class="panel">
+    <div class="panel-title">৩. সেভ ও টেমপ্লেট</div>
+    <div class="row">
+      <button id="saveTemplateBtn">টেমপ্লেট সেভ</button>
+      <button id="loadTemplateBtn">টেমপ্লেট লোড</button>
+    </div>
+    <div class="row">
+      <button class="btn-primary" id="saveFullBtn">পুরো ছবি সেভ (JPG)</button>
+      <button class="btn-danger" id="savePngBtn">শুধু লেখা সেভ (PNG)</button>
+    </div>
+  </div>
+
+  <script>
+    const canvas = document.getElementById('canvas');
+    const ctx = canvas.getContext('2d');
+
+    let bgImage = null;
+    let textX = canvas.width / 2;
+    let textY = canvas.height * 0.68;
+    let isDragging = false;
+    let dragOffsetX = 0;
+    let dragOffsetY = 0;
+
+    const state = {
+      text: document.getElementById('captionText').value,
+      fontFamily: document.getElementById('fontSelect').value,
+      fontSize: 58,
+      textColor: '#ffffff',
+      shadowColor: '#000000',
+      bw: 0,
+      dim: 20
+    };
+
+    function draw(transparentOnly = false) {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      if (!transparentOnly) {
+        // Background
+        ctx.save();
+        ctx.filter = `grayscale(${state.bw}%)`;
+        if (bgImage) {
+          const scale = Math.max(canvas.width / bgImage.width, canvas.height / bgImage.height);
+          const w = bgImage.width * scale;
+          const h = bgImage.height * scale;
+          const x = (canvas.width - w) / 2;
+          const y = (canvas.height - h) / 2;
+          ctx.drawImage(bgImage, x, y, w, h);
+        } else {
+          const grad = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
+          grad.addColorStop(0, '#1e293b');
+          grad.addColorStop(1, '#020617');
+          ctx.fillStyle = grad;
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+        }
+        ctx.restore();
+
+        // Dim overlay
+        if (state.dim > 0) {
+          ctx.fillStyle = `rgba(0, 0, 0, ${state.dim / 100})`;
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+        }
+      }
+
+      // Caption Text
+      ctx.save();
+      ctx.font = `700 ${state.fontSize}px ${state.fontFamily}`;
+      ctx.fillStyle = state.textColor;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.shadowColor = state.shadowColor;
+      ctx.shadowBlur = 14;
+      ctx.shadowOffsetX = 2;
+      ctx.shadowOffsetY = 4;
+
+      const lines = state.text.split('\n');
+      const lineHeight = state.fontSize * 1.38;
+      const totalHeight = lines.length * lineHeight;
+      const startY = textY - totalHeight / 2 + lineHeight / 2;
+
+      lines.forEach((line, idx) => {
+        ctx.fillText(line, textX, startY + idx * lineHeight, canvas.width - 100);
+      });
+      ctx.restore();
+    }
+
+    // Image Upload
+    document.getElementById('bgInput').addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const img = new Image();
+      img.onload = () => {
+        bgImage = img;
+        draw();
+      };
+      img.src = URL.createObjectURL(file);
+    });
+
+    // Custom Font Upload (.ttf / .otf)
+    document.getElementById('customFontInput').addEventListener('change', async (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const fontName = 'CustomFont_' + Date.now();
+      const buffer = await file.arrayBuffer();
+      const fontFace = new FontFace(fontName, buffer);
+      await fontFace.load();
+      document.fonts.add(fontFace);
+
+      const select = document.getElementById('fontSelect');
+      const opt = document.createElement('option');
+      opt.value = `'${fontName}', sans-serif`;
+      opt.textContent = file.name.replace(/\.[^/.]+$/, '');
+      opt.selected = true;
+      select.appendChild(opt);
+
+      state.fontFamily = opt.value;
+      draw();
+    });
+
+    // Inputs Listeners
+    document.getElementById('captionText').addEventListener('input', (e) => {
+      state.text = e.target.value;
+      draw();
+    });
+    document.getElementById('fontSelect').addEventListener('change', (e) => {
+      state.fontFamily = e.target.value;
+      draw();
+    });
+    document.getElementById('textColor').addEventListener('input', (e) => {
+      state.textColor = e.target.value;
+      draw();
+    });
+    document.getElementById('shadowColor').addEventListener('input', (e) => {
+      state.shadowColor = e.target.value;
+      draw();
+    });
+    document.getElementById('fontSize').addEventListener('input', (e) => {
+      state.fontSize = Number(e.target.value);
+      document.getElementById('sizeVal').textContent = state.fontSize + 'px';
+      draw();
+    });
+    document.getElementById('bwRange').addEventListener('input', (e) => {
+      state.bw = Number(e.target.value);
+      document.getElementById('bwVal').textContent = state.bw + '%';
+      document.getElementById('bwToggleBtn').textContent = state.bw > 0 ? 'সাদা-কালো: চালু' : 'সাদা-কালো: বন্ধ';
+      draw();
+    });
+    document.getElementById('bwToggleBtn').addEventListener('click', () => {
+      state.bw = state.bw > 0 ? 0 : 100;
+      document.getElementById('bwRange').value = state.bw;
+      document.getElementById('bwVal').textContent = state.bw + '%';
+      document.getElementById('bwToggleBtn').textContent = state.bw > 0 ? 'সাদা-কালো: চালু' : 'সাদা-কালো: বন্ধ';
+      draw();
+    });
+    document.getElementById('dimRange').addEventListener('input', (e) => {
+      state.dim = Number(e.target.value);
+      document.getElementById('dimVal').textContent = state.dim + '%';
+      draw();
+    });
+
+    // TikTok Overlay Toggle
+    const ttBtn = document.getElementById('ttPreviewBtn');
+    const ttOverlay = document.getElementById('tiktokOverlay');
+    ttBtn.addEventListener('click', () => {
+      ttOverlay.classList.toggle('active');
+      ttBtn.classList.toggle('btn-active');
+    });
+
+    // Ready Caption Ideas
+    const ideasBox = document.getElementById('ideasBox');
+    document.getElementById('ideasToggleBtn').addEventListener('click', () => {
+      ideasBox.classList.toggle('open');
+    });
+    document.querySelectorAll('.idea-item').forEach((item) => {
+      item.addEventListener('click', () => {
+        document.getElementById('captionText').value = item.textContent;
+        state.text = item.textContent;
+        draw();
+      });
+    });
+
+    // Touch & Mouse Drag to Move Text
+    function getCanvasCoords(clientX, clientY) {
+      const rect = canvas.getBoundingClientRect();
+      return {
+        x: ((clientX - rect.left) / rect.width) * canvas.width,
+        y: ((clientY - rect.top) / rect.height) * canvas.height
+      };
+    }
+
+    canvas.addEventListener('pointerdown', (e) => {
+      const pos = getCanvasCoords(e.clientX, e.clientY);
+      isDragging = true;
+      dragOffsetX = pos.x - textX;
+      dragOffsetY = pos.y - textY;
+    });
+    window.addEventListener('pointermove', (e) => {
+      if (!isDragging) return;
+      const pos = getCanvasCoords(e.clientX, e.clientY);
+      textX = Math.max(80, Math.min(canvas.width - 80, pos.x - dragOffsetX));
+      textY = Math.max(80, Math.min(canvas.height - 80, pos.y - dragOffsetY));
+      draw();
+    });
+    window.addEventListener('pointerup', () => {
+      isDragging = false;
+    });
+
+    // Save & Load Template
+    document.getElementById('saveTemplateBtn').addEventListener('click', () => {
+      localStorage.setItem('rakib_caption_tpl', JSON.stringify({ ...state, textX, textY }));
+      alert('টেমপ্লেট সেভ হয়েছে!');
+    });
+    document.getElementById('loadTemplateBtn').addEventListener('click', () => {
+      const saved = localStorage.getItem('rakib_caption_tpl');
+      if (!saved) return alert('কোনো সেভ করা টেমপ্লেট পাওয়া যায়নি।');
+      const data = JSON.parse(saved);
+      Object.assign(state, data);
+      textX = data.textX || textX;
+      textY = data.textY || textY;
+      document.getElementById('fontSelect').value = state.fontFamily;
+      document.getElementById('textColor').value = state.textColor;
+      document.getElementById('shadowColor').value = state.shadowColor;
+      document.getElementById('fontSize').value = state.fontSize;
+      document.getElementById('sizeVal').textContent = state.fontSize + 'px';
+      document.getElementById('bwRange').value = state.bw;
+      document.getElementById('bwVal').textContent = state.bw + '%';
+      document.getElementById('dimRange').value = state.dim;
+      document.getElementById('dimVal').textContent = state.dim + '%';
+      draw();
+    });
+
+    // Download Full JPG or Transparent PNG
+    function triggerDownload(dataUrl, filename) {
+      const a = document.createElement('a');
+      a.href = dataUrl;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+    }
+
+    document.getElementById('saveFullBtn').addEventListener('click', () => {
+      draw(false);
+      triggerDownload(canvas.toDataURL('image/jpeg', 0.95), 'moner-kotha-caption.jpg');
+    });
+
+    document.getElementById('savePngBtn').addEventListener('click', () => {
+      draw(true);
+      triggerDownload(canvas.toDataURL('image/png'), 'caption-transparent.png');
+      draw(false);
+    });
+
+    // Initial render
+    document.fonts.ready.then(() => draw());
+  </script>
+</body>
+</html>
