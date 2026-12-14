@@ -1,0 +1,12 @@
+{
+  "background_color": "#ffffff",
+  "dir": "ltr",
+  "display": "standalone",
+  "name": "Caption By Rakib",
+  "orientation": "any",
+  "scope": "/",
+  "short_name": "Caption By Rakib",
+  "start_url": "/",
+  "theme_color": "#0f172a",
+  "description": "ছবিতে বাংলা ক্যাপশন লেখার ও এডিট করার ওয়েব অ্যাপ"
+}
